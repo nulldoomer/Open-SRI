@@ -8,11 +8,7 @@ import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.creditnote.CreditNote;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
 import io.github.nulldoomer.opensri.infrastructure.models.nota_credito.NotaCreditoXML;
-import io.github.nulldoomer.opensri.shared.exceptions.XmlSerializationException;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import java.io.StringWriter;
+import io.github.nulldoomer.opensri.infrastructure.serializers.JaxbMarshaller;
 
 /**
  * Implementación de {@link XmlSerializer} que serializa notas de crédito a XML compatible con el
@@ -36,25 +32,8 @@ class CreditNoteXmlSerializer implements XmlSerializer<CreditNote> {
   public String serialize(
       CreditNote note, String accessKey, Environment environment, IssuerProfile issuerProfile) {
 
-    try {
+    NotaCreditoXML dto = NotaCreditoXML.fromDomain(note, accessKey, environment, issuerProfile);
 
-      JAXBContext context = JAXBContext.newInstance(NotaCreditoXML.class);
-
-      Marshaller marshaller = context.createMarshaller();
-
-      marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-      marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-      NotaCreditoXML dto = NotaCreditoXML.fromDomain(note, accessKey, environment, issuerProfile);
-
-      StringWriter writer = new StringWriter();
-      marshaller.marshal(dto, writer);
-
-      return writer.toString();
-    } catch (JAXBException exception) {
-
-      throw new XmlSerializationException(
-          "Error serializando la nota de crédito del SRI", exception);
-    }
+    return JaxbMarshaller.marshal(dto, "Error serializando la nota de crédito del SRI");
   }
 }

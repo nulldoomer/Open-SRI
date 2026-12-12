@@ -8,11 +8,7 @@ import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.remissionguide.RemissionGuide;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
 import io.github.nulldoomer.opensri.infrastructure.models.guia_remision.GuiaRemisionXML;
-import io.github.nulldoomer.opensri.shared.exceptions.XmlSerializationException;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import java.io.StringWriter;
+import io.github.nulldoomer.opensri.infrastructure.serializers.JaxbMarshaller;
 
 /**
  * Implementación de {@link XmlSerializer} que serializa guías de remisión a XML compatible con el
@@ -39,26 +35,8 @@ class RemissionGuideXmlSerializer implements XmlSerializer<RemissionGuide> {
       Environment environment,
       IssuerProfile issuerProfile) {
 
-    try {
+    GuiaRemisionXML dto = GuiaRemisionXML.fromDomain(guide, accessKey, environment, issuerProfile);
 
-      JAXBContext context = JAXBContext.newInstance(GuiaRemisionXML.class);
-
-      Marshaller marshaller = context.createMarshaller();
-
-      marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-      marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-      GuiaRemisionXML dto =
-          GuiaRemisionXML.fromDomain(guide, accessKey, environment, issuerProfile);
-
-      StringWriter writer = new StringWriter();
-      marshaller.marshal(dto, writer);
-
-      return writer.toString();
-    } catch (JAXBException exception) {
-
-      throw new XmlSerializationException(
-          "Error serializando la guía de remisión del SRI", exception);
-    }
+    return JaxbMarshaller.marshal(dto, "Error serializando la guía de remisión del SRI");
   }
 }

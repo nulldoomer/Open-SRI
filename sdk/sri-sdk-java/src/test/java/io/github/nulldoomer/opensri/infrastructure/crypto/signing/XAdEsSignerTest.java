@@ -205,6 +205,7 @@ class XAdEsSignerTest {
         // Assert
         assertNotNull(ex.getCause(),
                 "SRICertificateException debe preservar la excepción original como cause");
+        assertEquals("Error firmando el comprobante con XAdES-BES", ex.getMessage());
     }
 
     // =========================================================================

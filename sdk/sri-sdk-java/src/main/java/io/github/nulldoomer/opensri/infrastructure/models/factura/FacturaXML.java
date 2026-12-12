@@ -9,6 +9,7 @@ import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
 import io.github.nulldoomer.opensri.infrastructure.models.common.InfoAdicionalXML;
 import io.github.nulldoomer.opensri.infrastructure.models.common.InfoTributariaXML;
+import io.github.nulldoomer.opensri.infrastructure.models.common.RootElement;
 import jakarta.xml.bind.annotation.*;
 import java.util.List;
 
@@ -23,9 +24,7 @@ import java.util.List;
 @XmlRootElement(name = "factura")
 @XmlAccessorType(XmlAccessType.FIELD)
 public class FacturaXML {
-  // TODO: Crear una constante, ya que este valor no cambia en ningún tipo de
-  //  documento
-  @XmlAttribute private String id = "comprobante";
+  @XmlAttribute private String id = RootElement.ID;
 
   @XmlAttribute private String version;
 

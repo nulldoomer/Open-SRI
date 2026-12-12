@@ -117,10 +117,11 @@ public record Ruc(String number) implements ClientIdentification {
       calculated = 0;
     }
 
-    int verifier = Character.getNumericValue(number.charAt(9));
+    // En entidades públicas el dígito verificador es el 9º (índice 8), no el 10º.
+    int verifier = Character.getNumericValue(number.charAt(8));
 
     if (calculated != verifier) {
-      throw new OpenSRIValidationException("Invalid RUC verifier digit (private company)");
+      throw new OpenSRIValidationException("Invalid RUC verifier digit (public entity)");
     }
   }
 
@@ -151,8 +152,10 @@ public record Ruc(String number) implements ClientIdentification {
   }
 
   private void validateEstablishmentCode(String number) {
-    String establishmentCode = String.valueOf(number.subSequence(10, 13));
-    if (establishmentCode.equals("000")) {
+    // Entidades públicas (tercer dígito 6): establecimiento de 4 dígitos tras el verificador.
+    boolean publicEntity = Character.getNumericValue(number.charAt(2)) == 6;
+    String establishmentCode = number.substring(publicEntity ? 9 : 10);
+    if (establishmentCode.chars().allMatch(c -> c == '0')) {
       throw new OpenSRIValidationException("Invalid establishment code in RUC");
     }
   }

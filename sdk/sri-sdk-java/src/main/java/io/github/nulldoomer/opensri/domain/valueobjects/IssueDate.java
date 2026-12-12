@@ -5,6 +5,7 @@ package io.github.nulldoomer.opensri.domain.valueobjects;
 
 import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
@@ -21,6 +22,11 @@ import java.time.format.ResolverStyle;
  * @param date objeto LocalDate que representa la fecha de emisión
  */
 public record IssueDate(LocalDate date) {
+
+  // "Hoy" se mide en hora de Ecuador, no en la zona del servidor (un servidor en UTC pasa al día
+  // siguiente a las 19:00 de Ecuador).
+  private static final ZoneId ECUADOR = ZoneId.of("America/Guayaquil");
+
   /**
    * Constructor compacto para validar que la fecha no sea nula ni futura.
    *
@@ -31,7 +37,7 @@ public record IssueDate(LocalDate date) {
       throw new OpenSRIValidationException("IssueDate cannot be null");
     }
 
-    if (date.isAfter(LocalDate.now())) {
+    if (date.isAfter(LocalDate.now(ECUADOR))) {
       throw new OpenSRIValidationException("IssueDate cannot be after the current date");
     }
   }
@@ -42,7 +48,7 @@ public record IssueDate(LocalDate date) {
    * @return issue date representing today
    */
   public static IssueDate now() {
-    return new IssueDate(LocalDate.now());
+    return new IssueDate(LocalDate.now(ECUADOR));
   }
 
   /**
@@ -54,14 +60,14 @@ public record IssueDate(LocalDate date) {
    */
   public static IssueDate from(String value) {
     DateTimeFormatter formatter =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+        DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
     try {
       LocalDate date = LocalDate.parse(value, formatter);
 
       return new IssueDate(date);
     } catch (DateTimeParseException e) {
-      throw new OpenSRIValidationException("Invalid IssueDate format" + e.getMessage());
+      throw new OpenSRIValidationException("Invalid IssueDate format: " + e.getMessage());
     }
   }
 

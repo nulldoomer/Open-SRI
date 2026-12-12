@@ -20,10 +20,10 @@ public enum Environment {
   PRODUCCION(2, "Ambiente de producción");
 
   /** Código numérico del ambiente asignado por el SRI. */
-  private int code;
+  private final int code;
 
   /** Descripción funcional del ambiente. */
-  private String description;
+  private final String description;
 
   /**
    * Obtiene el código oficial del ambiente según la tabla Nro. 4 del SRI.

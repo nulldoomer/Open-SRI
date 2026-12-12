@@ -14,6 +14,7 @@ import io.github.nulldoomer.opensri.domain.entities.invoice.*;
 import io.github.nulldoomer.opensri.domain.enums.Currency;
 import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.valueobjects.IssueDate;
+import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -253,13 +254,13 @@ public final class Steps
    *
    * @return invoice entity populated with mandatory data, derived totals, items, and optional
    *     additional information
-   * @throws IllegalStateException if no items have been added
+   * @throws OpenSRIValidationException if no items have been added
    */
   @Override
   public Invoice build() {
 
     if (items.isEmpty()) {
-      throw new IllegalStateException("Invoice must contain at least one item");
+      throw new OpenSRIValidationException("Invoice must contain at least one item");
     }
 
     Totals totals = Totals.from(items);
@@ -295,14 +296,14 @@ public final class Steps
   private void validatePayments(Totals totals) {
 
     if (payments.isEmpty()) {
-      throw new IllegalStateException("Invoice must contain at least one payment");
+      throw new OpenSRIValidationException("Invoice must contain at least one payment");
     }
 
     BigDecimal total =
         payments.stream().map(Payment::total).reduce(BigDecimal.ZERO, BigDecimal::add);
 
     if (total.compareTo(totals.totalValue()) != 0) {
-      throw new IllegalStateException("The total payment doesn't match the total value");
+      throw new OpenSRIValidationException("The total payment doesn't match the total value");
     }
   }
 }

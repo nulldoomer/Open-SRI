@@ -11,6 +11,7 @@ import io.github.nulldoomer.opensri.domain.entities.remissionguide.RemissionGuid
 import io.github.nulldoomer.opensri.domain.entities.remissionguide.TransportInfo;
 import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.valueobjects.IssueDate;
+import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -149,13 +150,13 @@ public final class Steps
    * Creates an immutable {@link RemissionGuide} from the registered data.
    *
    * @return remission guide populated with mandatory data, recipients, and optional sections
-   * @throws IllegalStateException if no recipients have been added
+   * @throws OpenSRIValidationException if no recipients have been added
    */
   @Override
   public RemissionGuide build() {
 
     if (recipients.isEmpty()) {
-      throw new IllegalStateException("Remission guide must contain at least one recipient");
+      throw new OpenSRIValidationException("Remission guide must contain at least one recipient");
     }
 
     return new RemissionGuide(

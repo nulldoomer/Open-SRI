@@ -34,15 +34,15 @@ public final class SRIGatewayFactory {
 
   private static URI receiptEndpoint(Environment environment) {
     return switch (environment) {
-      case PRUEBAS -> SRIEndpoints.SRI_PRUEBAS_RECEPCION_COMPROBANTES_WSDL;
-      case PRODUCCION -> SRIEndpoints.SRI_PRODUCCION_RECEPCION_COMPROBANTES_WSDL;
+      case PRUEBAS -> SRIEndpoints.SRI_PRUEBAS_RECEPCION_COMPROBANTES;
+      case PRODUCCION -> SRIEndpoints.SRI_PRODUCCION_RECEPCION_COMPROBANTES;
     };
   }
 
   private static URI authorizationEndpoint(Environment environment) {
     return switch (environment) {
-      case PRUEBAS -> SRIEndpoints.SRI_PRUEBAS_AUTORIZACION_COMPROBANTES_WSDL;
-      case PRODUCCION -> SRIEndpoints.SRI_PRODUCCION_AUTORIZACION_COMPROBANTES_WSDL;
+      case PRUEBAS -> SRIEndpoints.SRI_PRUEBAS_AUTORIZACION_COMPROBANTES;
+      case PRODUCCION -> SRIEndpoints.SRI_PRODUCCION_AUTORIZACION_COMPROBANTES;
     };
   }
 }

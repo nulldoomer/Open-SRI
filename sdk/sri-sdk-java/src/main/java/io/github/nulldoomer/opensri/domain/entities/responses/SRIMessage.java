@@ -11,7 +11,7 @@ package io.github.nulldoomer.opensri.domain.entities.responses;
  *
  * @param identifier identificador único del mensaje reportado por el SRI
  * @param message descripción principal del evento, advertencia o error
- * @param AdditionalInfo información técnica complementaria enviada por el SRI
+ * @param additionalInfo información técnica complementaria enviada por el SRI
  * @param type tipo de mensaje (ERROR, ADVERTENCIA, etc.) devuelto por el servicio
  */
 public record SRIMessage(
@@ -20,6 +20,6 @@ public record SRIMessage(
     // Descripción principal del evento, advertencia o error reportado.
     String message,
     // Información complementaria enviada por el SRI cuando aplica.
-    String AdditionalInfo,
+    String additionalInfo,
     // Tipo de mensaje devuelto por el servicio SOAP.
     String type) {}

@@ -11,8 +11,8 @@ import java.net.URI;
  * <p>Estas constantes permiten configurar clientes HTTP sin repetir direcciones del servicio en
  * varios puntos del SDK y distinguen explícitamente entre los ambientes de pruebas y producción.
  *
- * <p>Aunque los nombres conservan la referencia histórica al WSDL, las URIs se usan como
- * destinations directos de los envelopes SOAP enviados por {@code infrastructure.sri.client}.
+ * <p>Las URIs son los destinos directos (sin {@code ?wsdl}) de los envelopes SOAP enviados por
+ * {@code infrastructure.sri.client}.
  */
 public class SRIEndpoints {
 
@@ -21,35 +21,34 @@ public class SRIEndpoints {
 
   /**
    * URL <a
-   * href="https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl">https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl</a>
+   * href="https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline">https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline</a>
    */
-  public static final URI SRI_PRUEBAS_RECEPCION_COMPROBANTES_WSDL =
+  public static final URI SRI_PRUEBAS_RECEPCION_COMPROBANTES =
       createURI(
-          "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl");
+          "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline");
 
   /**
    * URL <a
-   * href="https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl">https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl</a>
+   * href="https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline">https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline</a>
    */
-  public static final URI SRI_PRUEBAS_AUTORIZACION_COMPROBANTES_WSDL =
+  public static final URI SRI_PRUEBAS_AUTORIZACION_COMPROBANTES =
       createURI(
-          "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl");
+          "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline");
 
   /**
    * URL <a
-   * href="https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl">https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl</a>
+   * href="https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline">https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline</a>
    */
-  public static final URI SRI_PRODUCCION_RECEPCION_COMPROBANTES_WSDL =
-      createURI(
-          "https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl");
+  public static final URI SRI_PRODUCCION_RECEPCION_COMPROBANTES =
+      createURI("https://cel.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline");
 
   /**
    * URL <a
-   * href="https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl">https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl</a>
+   * href="https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline">https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline</a>
    */
-  public static final URI SRI_PRODUCCION_AUTORIZACION_COMPROBANTES_WSDL =
+  public static final URI SRI_PRODUCCION_AUTORIZACION_COMPROBANTES =
       createURI(
-          "https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl");
+          "https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline");
 
   /**
    * Convierte una cadena en {@link URI} y falla inmediatamente si la constante no es válida.

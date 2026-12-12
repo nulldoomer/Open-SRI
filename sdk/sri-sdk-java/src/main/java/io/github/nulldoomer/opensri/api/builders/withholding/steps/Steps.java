@@ -12,6 +12,7 @@ import io.github.nulldoomer.opensri.domain.entities.withholding.WithholdingRecei
 import io.github.nulldoomer.opensri.domain.entities.withholding.WithholdingTax;
 import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.valueobjects.IssueDate;
+import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -212,13 +213,13 @@ public final class Steps
    * Creates an immutable {@link WithholdingReceipt} from the registered data.
    *
    * @return withholding receipt populated with mandatory data, withholdings, and optional sections
-   * @throws IllegalStateException if no withholdings have been added
+   * @throws OpenSRIValidationException if no withholdings have been added
    */
   @Override
   public WithholdingReceipt build() {
 
     if (withholdings.isEmpty() && supportDocuments.isEmpty()) {
-      throw new IllegalStateException(
+      throw new OpenSRIValidationException(
           "Withholding receipt must contain at least one withholding or support document");
     }
 

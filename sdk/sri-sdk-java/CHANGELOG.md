@@ -77,3 +77,40 @@ en este archivo.
 ### Arreglado
 
 - Corrección del versionado de maven central y los tags de github.
+
+## [2.0.0] - 2026-12-12
+
+### Arreglado
+
+- `Ruc`: los RUC de entidades públicas (tercer dígito 6) eran rechazados porque el dígito verificador
+  se leía en la posición 10 en vez de la 9 (ej. `1760001550001`, el RUC del propio SRI). El código de
+  establecimiento de una entidad pública ahora se valida con sus 4 dígitos.
+- `Totals.from`: el descuento se restaba dos veces del `importeTotal`. `precioTotalSinImpuesto` ya
+  viene neto de descuento, así que `importeTotal = totalSinImpuestos + impuestos + propina`. Afecta a
+  facturas, notas de crédito (`valorModificacion`) y liquidaciones de compra con descuento.
+- `IssueDate`: la fecha de hoy se calcula en hora de Ecuador (`America/Guayaquil`) y no en la zona
+  del servidor.
+- `IssueDate.from()` fallaba con cualquier fecha (patrón `yyyy` con `ResolverStyle.STRICT`); ahora usa
+  `uuuu-MM-dd`.
+- `XAdEsSigner`: distingue un XML nulo o vacío de un error real de firma en el mensaje de la excepción.
+- Los serializadores reutilizan un `JAXBContext` por tipo de comprobante en vez de crearlo en cada
+  llamada.
+- El orden de `totalConImpuestos` ahora es determinista (orden de aparición en los ítems).
+
+### Cambiado (breaking)
+
+- Los builders lanzan `OpenSRIValidationException` (antes `IllegalStateException`) cuando no se
+  cumplen sus invariantes en `build()`: sin ítems, sin pagos, pagos que no cuadran con el total, etc.
+- `SRIMessage.AdditionalInfo()` → `SRIMessage.additionalInfo()`.
+- `DocumentVersion.setVersion()` eliminado; los campos de los enums del dominio ahora son `final`.
+- Paquete `infrastructure.models.liquidaction_compra` → `infrastructure.models.liquidacion_compra`.
+- `SRIEndpoints`: las constantes pierden el sufijo `_WSDL` (ej. `SRI_PRUEBAS_RECEPCION_COMPROBANTES`)
+  y las URIs ya no incluyen `?wsdl`.
+
+### Migración desde 1.2.x
+
+- Reemplazar `message.AdditionalInfo()` por `message.additionalInfo()`.
+- Si capturabas `IllegalStateException` al construir documentos, capturar
+  `OpenSRIValidationException`.
+- Facturas con descuento: el `importeTotal` sube al valor correcto, así que los pagos deben sumar el
+  nuevo total.

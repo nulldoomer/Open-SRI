@@ -7,12 +7,8 @@ import io.github.nulldoomer.opensri.application.ports.XmlSerializer;
 import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.purchasesettlement.PurchaseSettlement;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
-import io.github.nulldoomer.opensri.infrastructure.models.liquidaction_compra.LiquidacionCompraXML;
-import io.github.nulldoomer.opensri.shared.exceptions.XmlSerializationException;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import java.io.StringWriter;
+import io.github.nulldoomer.opensri.infrastructure.models.liquidacion_compra.LiquidacionCompraXML;
+import io.github.nulldoomer.opensri.infrastructure.serializers.JaxbMarshaller;
 
 /**
  * Implementación de {@link XmlSerializer} que serializa liquidaciones de compra a XML compatible
@@ -39,26 +35,9 @@ class PurchaseSettlementXmlSerializer implements XmlSerializer<PurchaseSettlemen
       Environment environment,
       IssuerProfile issuerProfile) {
 
-    try {
+    LiquidacionCompraXML dto =
+        LiquidacionCompraXML.fromDomain(settlement, accessKey, environment, issuerProfile);
 
-      JAXBContext context = JAXBContext.newInstance(LiquidacionCompraXML.class);
-
-      Marshaller marshaller = context.createMarshaller();
-
-      marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-      marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-      LiquidacionCompraXML dto =
-          LiquidacionCompraXML.fromDomain(settlement, accessKey, environment, issuerProfile);
-
-      StringWriter writer = new StringWriter();
-      marshaller.marshal(dto, writer);
-
-      return writer.toString();
-    } catch (JAXBException exception) {
-
-      throw new XmlSerializationException(
-          "Error serializando la liquidación de compra del SRI", exception);
-    }
+    return JaxbMarshaller.marshal(dto, "Error serializando la liquidación de compra del SRI");
   }
 }

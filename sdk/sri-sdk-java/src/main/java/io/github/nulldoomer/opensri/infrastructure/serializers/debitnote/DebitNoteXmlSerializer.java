@@ -8,11 +8,7 @@ import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.debitnote.DebitNote;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
 import io.github.nulldoomer.opensri.infrastructure.models.nota_debito.NotaDebitoXML;
-import io.github.nulldoomer.opensri.shared.exceptions.XmlSerializationException;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import java.io.StringWriter;
+import io.github.nulldoomer.opensri.infrastructure.serializers.JaxbMarshaller;
 
 /**
  * Implementación de {@link XmlSerializer} que serializa notas de débito a XML compatible con el
@@ -36,25 +32,8 @@ class DebitNoteXmlSerializer implements XmlSerializer<DebitNote> {
   public String serialize(
       DebitNote note, String accessKey, Environment environment, IssuerProfile issuerProfile) {
 
-    try {
+    NotaDebitoXML dto = NotaDebitoXML.fromDomain(note, accessKey, environment, issuerProfile);
 
-      JAXBContext context = JAXBContext.newInstance(NotaDebitoXML.class);
-
-      Marshaller marshaller = context.createMarshaller();
-
-      marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-      marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-      NotaDebitoXML dto = NotaDebitoXML.fromDomain(note, accessKey, environment, issuerProfile);
-
-      StringWriter writer = new StringWriter();
-      marshaller.marshal(dto, writer);
-
-      return writer.toString();
-    } catch (JAXBException exception) {
-
-      throw new XmlSerializationException(
-          "Error serializando la nota de débito del SRI", exception);
-    }
+    return JaxbMarshaller.marshal(dto, "Error serializando la nota de débito del SRI");
   }
 }

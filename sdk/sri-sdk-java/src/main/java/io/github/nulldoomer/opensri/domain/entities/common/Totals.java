@@ -9,7 +9,7 @@ import io.github.nulldoomer.opensri.domain.entities.invoice.InvoiceItem;
 import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +22,7 @@ import java.util.Map;
  * comprobante.
  *
  * @param totalValue valor total final del comprobante incluyendo impuestos
- * @param totalWithoutTaxes base imponible total sin impuestos ni descuentos
+ * @param totalWithoutTaxes suma de los precios totales sin impuestos, ya netos de descuento
  * @param totalDiscount descuento total aplicado sobre el subtotal
  * @param totalTipValue valor opcional de propina
  * @param totalTaxes resumen de impuestos agrupados por tipo y tarifa
@@ -45,7 +45,7 @@ public record Totals(
    * <p>Ensures the list of taxes is non-null and immutable by making a defensive copy.
    *
    * @param totalValue valor total final del comprobante incluyendo impuestos
-   * @param totalWithoutTaxes base imponible total sin impuestos ni descuentos
+   * @param totalWithoutTaxes suma de los precios totales sin impuestos, ya netos de descuento
    * @param totalDiscount descuento total aplicado sobre el subtotal
    * @param totalTipValue valor opcional de propina
    * @param totalTaxes resumen de impuestos agrupados por tipo y tarifa
@@ -58,7 +58,7 @@ public record Totals(
    * Calcula los totales del comprobante a partir de sus detalles.
    *
    * <p>Agrupa los impuestos por combinación de código y tarifa, acumula sus bases imponibles y
-   * valores, y construye el importe total final considerando descuentos y propina. Este método
+   * valores, y construye el importe total final (subtotal neto + impuestos + propina). Este método
    * evita que el código cliente tenga que repetir manualmente la lógica de agregación tributaria
    * para cada factura.
    *
@@ -76,55 +76,41 @@ public record Totals(
     BigDecimal totalDiscount = BigDecimal.ZERO;
     BigDecimal totalTipValue = BigDecimal.ZERO;
 
-    List<TotalTax> totalTaxes = new ArrayList<>();
+    record TaxKey(String code, String rateCode) {}
+    record TaxAccumulator(BigDecimal base, BigDecimal value) {
+      TaxAccumulator add(TaxAccumulator other) {
+        return new TaxAccumulator(base.add(other.base), value.add(other.value));
+      }
+    }
 
-    record TaxAccumulator(BigDecimal base, BigDecimal value) {}
-
-    Map<String, TaxAccumulator> taxesGroups = new HashMap<>();
+    // LinkedHashMap: el orden de <totalConImpuestos> sigue el orden de aparición en los ítems.
+    Map<TaxKey, TaxAccumulator> taxesGroups = new LinkedHashMap<>();
 
     for (InvoiceItem item : items) {
 
       totalWithoutTaxes = totalWithoutTaxes.add(item.totalPriceWithoutTax());
       totalDiscount = totalDiscount.add(item.discount());
 
-      if (item.taxes() != null && !item.taxes().isEmpty()) {
-        for (Tax tax : item.taxes()) {
-          String taxKey = tax.code() + "-" + tax.rateCode();
-
-          BigDecimal taxableBase = tax.taxableBase();
-          BigDecimal value = tax.value();
-
-          if (taxesGroups.containsKey(taxKey)) {
-
-            TaxAccumulator current = taxesGroups.get(taxKey);
-
-            BigDecimal newTaxableBase = current.base().add(taxableBase);
-            BigDecimal newValue = current.value().add(value);
-
-            taxesGroups.put(taxKey, new TaxAccumulator(newTaxableBase, newValue));
-
-          } else {
-
-            taxesGroups.put(taxKey, new TaxAccumulator(taxableBase, value));
-          }
-        }
+      for (Tax tax : item.taxes()) {
+        taxesGroups.merge(
+            new TaxKey(tax.code(), tax.rateCode()),
+            new TaxAccumulator(tax.taxableBase(), tax.value()),
+            TaxAccumulator::add);
       }
     }
+
+    List<TotalTax> totalTaxes = new ArrayList<>();
     BigDecimal totalTaxValue = BigDecimal.ZERO;
-    for (Map.Entry<String, TaxAccumulator> entry : taxesGroups.entrySet()) {
-
-      String[] parts = entry.getKey().split("-");
-      String code = parts[0];
-      String rateCode = parts[1];
-
+    for (Map.Entry<TaxKey, TaxAccumulator> entry : taxesGroups.entrySet()) {
       TaxAccumulator acc = entry.getValue();
-
       totalTaxValue = totalTaxValue.add(acc.value());
-
-      totalTaxes.add(new TotalTax(code, rateCode, acc.base(), acc.value()));
+      totalTaxes.add(
+          new TotalTax(entry.getKey().code(), entry.getKey().rateCode(), acc.base(), acc.value()));
     }
-    BigDecimal totalValue =
-        totalWithoutTaxes.subtract(totalDiscount).add(totalTaxValue).add(totalTipValue);
+
+    // precioTotalSinImpuesto de cada ítem ya viene neto de descuento (cantidad × precio −
+    // descuento), así que totalDescuento es informativo y no se vuelve a restar.
+    BigDecimal totalValue = totalWithoutTaxes.add(totalTaxValue).add(totalTipValue);
 
     return new Totals(totalValue, totalWithoutTaxes, totalDiscount, totalTipValue, totalTaxes);
   }

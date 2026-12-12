@@ -15,6 +15,7 @@ import io.github.nulldoomer.opensri.domain.entities.invoice.InvoiceItem;
 import io.github.nulldoomer.opensri.domain.enums.Currency;
 import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.valueobjects.IssueDate;
+import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -213,13 +214,13 @@ public final class Steps
    * Creates an immutable {@link CreditNote} and calculates its totals from the added items.
    *
    * @return credit note populated with mandatory data, derived totals, items, and optional sections
-   * @throws IllegalStateException if no items have been added
+   * @throws OpenSRIValidationException if no items have been added
    */
   @Override
   public CreditNote build() {
 
     if (items.isEmpty()) {
-      throw new IllegalStateException("Credit note must contain at least one item");
+      throw new OpenSRIValidationException("Credit note must contain at least one item");
     }
 
     Totals totals = Totals.from(items);

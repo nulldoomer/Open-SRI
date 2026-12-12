@@ -31,8 +31,8 @@ public enum PaymentMethod {
   /** Endoso de títulos. */
   ENDOSO_DE_TITULOS("21", "Endoso de títulos");
 
-  private String code;
-  private String description;
+  private final String code;
+  private final String description;
 
   /**
    * Obtiene el código oficial del medio de pago según la tabla Nro. 24 del SRI.

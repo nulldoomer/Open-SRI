@@ -15,6 +15,7 @@ import io.github.nulldoomer.opensri.domain.entities.debitnote.DebitNoteReason;
 import io.github.nulldoomer.opensri.domain.entities.invoice.AdditionalInfo;
 import io.github.nulldoomer.opensri.domain.enums.DocumentVersion;
 import io.github.nulldoomer.opensri.domain.valueobjects.IssueDate;
+import io.github.nulldoomer.opensri.shared.exceptions.OpenSRIValidationException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -230,13 +231,13 @@ public final class Steps
    * registered taxes.
    *
    * @return debit note populated with mandatory data, derived total, reasons, and optional sections
-   * @throws IllegalStateException if no reasons have been added
+   * @throws OpenSRIValidationException if no reasons have been added
    */
   @Override
   public DebitNote build() {
 
     if (reasons.isEmpty()) {
-      throw new IllegalStateException("Debit note must contain at least one reason");
+      throw new OpenSRIValidationException("Debit note must contain at least one reason");
     }
 
     BigDecimal totalTaxValue =

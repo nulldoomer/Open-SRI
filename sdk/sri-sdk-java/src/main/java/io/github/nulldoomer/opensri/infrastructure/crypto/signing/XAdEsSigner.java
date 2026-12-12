@@ -5,6 +5,7 @@ package io.github.nulldoomer.opensri.infrastructure.crypto.signing;
 
 import io.github.nulldoomer.opensri.application.ports.DocumentSigner;
 import io.github.nulldoomer.opensri.infrastructure.crypto.certificates.model.SigningKey;
+import io.github.nulldoomer.opensri.infrastructure.models.common.RootElement;
 import io.github.nulldoomer.opensri.shared.exceptions.SRICertificateException;
 import java.io.ByteArrayInputStream;
 import java.io.StringWriter;
@@ -55,6 +56,10 @@ class XAdEsSigner implements DocumentSigner {
   @Override
   public String signDocument(String xmlDocument) {
 
+    if (xmlDocument == null || xmlDocument.isBlank()) {
+      throw new SRICertificateException("XML document cannot be null or empty");
+    }
+
     try {
       // Turn the String XML into a Document
       Document doc = parseXml(xmlDocument);
@@ -72,7 +77,8 @@ class XAdEsSigner implements DocumentSigner {
       // Define what are we going to sign
       // SRI expects the "Enveloped" signature
       DataObjectDesc dataObject =
-          new DataObjectReference("#comprobante").withTransform(new EnvelopedSignatureTransform());
+          new DataObjectReference("#" + RootElement.ID)
+              .withTransform(new EnvelopedSignatureTransform());
 
       // Sign
       // This introduces the tag <ds:Signature> onto the root XML
@@ -80,7 +86,7 @@ class XAdEsSigner implements DocumentSigner {
 
       return documentToString(doc);
     } catch (Exception e) {
-      throw new SRICertificateException("XML document cannot be null or empty", e);
+      throw new SRICertificateException("Error firmando el comprobante con XAdES-BES", e);
     }
   }
 

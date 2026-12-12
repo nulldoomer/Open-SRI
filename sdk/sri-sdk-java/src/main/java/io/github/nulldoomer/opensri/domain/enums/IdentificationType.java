@@ -25,10 +25,10 @@ public enum IdentificationType {
   IDENTIFICATION_DEL_EXTERIOR("08", "IDENTIFICATION DEL " + "EXTERIOR");
 
   /** Código tributario del tipo de identificación. */
-  private String code;
+  private final String code;
 
   /** Descripción legible del tipo de identificación. */
-  private String description;
+  private final String description;
 
   /**
    * Obtiene el código oficial del tipo de identificación según la tabla Nro. 6 del SRI.

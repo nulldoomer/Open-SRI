@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Nulldoomer
 
-package io.github.nulldoomer.opensri.infrastructure.models.liquidaction_compra;
+package io.github.nulldoomer.opensri.infrastructure.models.liquidacion_compra;
 
 import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.purchasesettlement.PurchaseSettlement;

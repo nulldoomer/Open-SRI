@@ -27,10 +27,10 @@ public enum DocumentType {
   COMPROBANTE_RETENCION("07", "Comprobante de Retención");
 
   /** Código tributario asignado por el SRI. */
-  private String code;
+  private final String code;
 
   /** Descripción legible del tipo de documento. */
-  private String description;
+  private final String description;
 
   /**
    * Obtiene el código oficial del tipo de documento según la tabla Nro. 3 del SRI.

@@ -21,7 +21,7 @@ public enum DocumentVersion {
   VERSION_210("2.1.0");
 
   /** Cadena que representa la versión del esquema XML. */
-  private String version;
+  private final String version;
 
   /**
    * Constructor de la versión del documento.
@@ -39,14 +39,5 @@ public enum DocumentVersion {
    */
   public String getVersion() {
     return version;
-  }
-
-  /**
-   * Actualiza la cadena de versión subyacente.
-   *
-   * @param version valor de la versión a asignar a esta entrada del enum
-   */
-  public void setVersion(String version) {
-    this.version = version;
   }
 }

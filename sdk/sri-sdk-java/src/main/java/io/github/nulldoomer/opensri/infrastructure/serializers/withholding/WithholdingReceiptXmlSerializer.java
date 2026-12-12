@@ -8,11 +8,7 @@ import io.github.nulldoomer.opensri.domain.entities.common.issuer.IssuerProfile;
 import io.github.nulldoomer.opensri.domain.entities.withholding.WithholdingReceipt;
 import io.github.nulldoomer.opensri.domain.enums.Environment;
 import io.github.nulldoomer.opensri.infrastructure.models.comprobante_retencion.ComprobanteRetencionXML;
-import io.github.nulldoomer.opensri.shared.exceptions.XmlSerializationException;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import java.io.StringWriter;
+import io.github.nulldoomer.opensri.infrastructure.serializers.JaxbMarshaller;
 
 /**
  * Implementación de {@link XmlSerializer} que serializa comprobantes de retención a XML compatible
@@ -39,26 +35,9 @@ class WithholdingReceiptXmlSerializer implements XmlSerializer<WithholdingReceip
       Environment environment,
       IssuerProfile issuerProfile) {
 
-    try {
+    ComprobanteRetencionXML dto =
+        ComprobanteRetencionXML.fromDomain(receipt, accessKey, environment, issuerProfile);
 
-      JAXBContext context = JAXBContext.newInstance(ComprobanteRetencionXML.class);
-
-      Marshaller marshaller = context.createMarshaller();
-
-      marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-      marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-      ComprobanteRetencionXML dto =
-          ComprobanteRetencionXML.fromDomain(receipt, accessKey, environment, issuerProfile);
-
-      StringWriter writer = new StringWriter();
-      marshaller.marshal(dto, writer);
-
-      return writer.toString();
-    } catch (JAXBException exception) {
-
-      throw new XmlSerializationException(
-          "Error serializando el comprobante de retención del SRI", exception);
-    }
+    return JaxbMarshaller.marshal(dto, "Error serializando el comprobante de retención del SRI");
   }
 }

@@ -46,7 +46,7 @@ concentrarte en construir tu producto, no en descifrar los detalles internos del
 **Gradle (Kotlin DSL)**
 ```kotlin
 dependencies {
-    implementation("io.github.nulldoomer:opensri:1.2.4")
+    implementation("io.github.nulldoomer:opensri:2.0.0")
 }
 ```
 
@@ -55,76 +55,73 @@ dependencies {
 <dependency>
     <groupId>io.github.nulldoomer</groupId>
     <artifactId>opensri</artifactId>
-    <version>1.2.4</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
 ![Maven Central](docs/maven-central.png)
 
+> ¿Vienes de 1.2.x? La 2.0.0 trae cambios que rompen la API; revisa la guía de migración en el
+> [CHANGELOG](sdk/sri-sdk-java/CHANGELOG.md).
+
 ### Uso rápido
 
 ```java
-// 1. Construir el cliente
+// 1. Construir el cliente (una vez por emisor)
+Ruc ruc = new Ruc("1710034065001");
+IssuerProfile issuerProfile = new IssuerProfile(ruc, null, AccountingObligation.SI);
+byte[] certificate = Files.readAllBytes(Path.of("firma.p12"));
 
-    Ruc issuerRuc = new Ruc("1710034065001");
-    IssuerProfile profileUnderTest = new IssuerProfile(issuerRuc, null, AccountingObligation.SI);
-    InputStream stream = getClass().getResourceAsStream("/test-firma.p12");
-    byte[] certBytes = stream.readAllBytes();
-    OpenSRIClient openSRIClientUnderTest =
-        OpenSRIClientBuilder.builder()
-            .environment(Environment.PRUEBAS)
-            .certificate(certBytes)
-            .certificatePassword("password")
-            .certificateAlias("sri-test-firma")
-            .issuerProfile(profileUnderTest)
-            .timeout(200)
-            .build(); 
-
+OpenSRIClient client =
+    OpenSRIClientBuilder.builder()
+        .environment(Environment.PRUEBAS)
+        .certificate(certificate)
+        .certificatePassword("password")
+        .certificateAlias("alias-de-la-firma")
+        .issuerProfile(issuerProfile)
+        .timeout(30)
+        .build();
 
 // 2. Construir una factura
-     Invoice invoice = InvoiceBuilder.builder()
-     // Paso 1: Definir la fecha de emisión
-     .issueDate(IssueDate.of(LocalDateTime.now()))
-     // Paso 2: Dirección del establecimiento emisor
-     .establishmentDirection("Calle Principal 123, Quito, Ecuador")
-     // Paso 3: Información del cliente/comprador
-     .client(buyerInfo)
-     // Paso 4: Información tributaria
-     .taxInfo(taxInfo)
-     // Paso 5: Número de documento (factura)
-     .documentNumber("01-001-000000001")
-     // Paso 6: Forma de pago
-     .payment(paymentInfo)
-     // Paso 7: Versión XML del SRI
-     .documentVersion(DocumentVersion.VERSION_2_1_0)
-     // Paso 8: Agregar ítems (productos/servicios)
-     .addItems(List.of(
-         InvoiceItem.builder()
-             .description("Producto A")
-             .quantity(2)
-             .unitPrice(BigDecimal.valueOf(50.00))
-             .build(),
-         InvoiceItem.builder()
-             .description("Servicio B")
-             .quantity(1)
-             .unitPrice(BigDecimal.valueOf(100.00))
-             .build()
-     ))
-     // Paso 9: Definir moneda
-     .addCurrency(Currency.USD)
-     // Paso 10: Agregar información adicional (opcional)
-     .addInfos(List.of(
-         AdditionalInfo.of("telefono", "0987654321"),
-         AdditionalInfo.of("email", "cliente@example.com")
-     ))
-     // Paso final: Construir la factura
-     .build();
+TaxInfo taxInfo = new TaxInfo(1, new Issuer("Mi Empresa S.A.", ruc), "Av. Amazonas N24-03, Quito");
 
-// 3. Enviarlo
-SendInvoiceResult result = client.sendInvoice(invoice);
+// 2 × 50.00 con 10.00 de descuento: precioTotalSinImpuesto = 90.00 (ya neto de descuento)
+InvoiceItem item =
+    new InvoiceItem(
+        "PROD-001",
+        null,
+        "Producto A",
+        new BigDecimal("2"),
+        new BigDecimal("50.00"),
+        new BigDecimal("10.00"),
+        new BigDecimal("90.00"),
+        List.of(),
+        // IVA (código 2) al 15% (código de tarifa 4) sobre 90.00
+        List.of(new Tax("2", "4", new BigDecimal("15"), new BigDecimal("90.00"))));
 
+Invoice invoice =
+    InvoiceBuilder.builder()
+        .issueDate(IssueDate.now())
+        .establishmentDirection("Av. Amazonas N24-03, Quito")
+        .taxInfo(taxInfo)
+        .documentNumber(new DocumentNumber("01", "001", "001", "000000001"))
+        .documentVersion(DocumentVersion.VERSION_210)
+        .client(new Client(new NationalId("1710034065"), "Juan Pérez"))
+        .addItems(List.of(item))
+        .addCurrency(Currency.USD)
+        .addInfos(List.of(new AdditionalInfo("email", "cliente@example.com")))
+        // Los totales se calculan solos: 90.00 + 13.50 de IVA = 103.50
+        .addPayments(
+            List.of(new ImmediatePayment(PaymentMethod.SIN_SISTEMA_FINANCIERO, new BigDecimal("103.50"))))
+        .build();
+
+// 3. Enviarla a recepción y consultar la autorización
+SendDocumentResult result = client.sendInvoice(invoice);
 System.out.println("Clave de acceso: " + result.accessKey());
-System.out.println("Estado:          " + result.authorizationResponse().status());
+System.out.println("Recepción:       " + result.response().status()); // RECIBIDA o DEVUELTA
+
+AuthorizationResponse authorization = client.checkAuthorization(result.accessKey());
+System.out.println("Autorización:    " + authorization.authorization().status());
 ```
 
 ### Requisitos

@@ -19,8 +19,8 @@ InvoiceBuilder.builder() // → IssueDateStep
 Fecha de emisión del comprobante.
 
 ```java
-.issueDate(IssueDate.now())         // fecha actual del sistema
-.issueDate(IssueDate.of(2026, 6, 9)) // fecha específica
+.issueDate(IssueDate.now())               // fecha actual en Ecuador
+.issueDate(IssueDate.from("2026-06-09"))  // fecha específica (yyyy-MM-dd)
 ```
 
 ### `.establishmentDirection(String)`
@@ -136,5 +136,4 @@ Invoice invoice = InvoiceBuilder.builder()
 | Excepción | Motivo |
 |-----------|--------|
 | `NullPointerException` | Un campo obligatorio fue `null` |
-| `IllegalStateException` | No se añadieron ítems o pagos, o el total de pagos no coincide con el total de la factura |
-| `OpenSRIValidationException` | El RUC o la cédula no superan la validación de módulo 11 |
+| `OpenSRIValidationException` | No se añadieron ítems o pagos, el total de pagos no coincide con el total de la factura, o un dato (RUC, cédula, fecha) no es válido |

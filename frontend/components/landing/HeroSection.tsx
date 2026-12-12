@@ -6,7 +6,7 @@ import Mark from "@/components/layout/Mark";
 import Waybill from "./Waybill";
 import TrackingRoute from "./TrackingRoute";
 
-const javaSDKVersion = "1.2.4";
+const javaSDKVersion = "2.0.0";
 
 export default function HeroSection() {
   return (

@@ -5,7 +5,7 @@ import SimpleIconComponent from "@/components/ui/SimpleIcon";
 import LanguageTabs from "@/components/docs/LanguageTabs";
 import Mark from "@/components/layout/Mark";
 
-const JAVA_VERSION = "1.2.4";
+const JAVA_VERSION = "2.0.0";
 
 const install = [
   {

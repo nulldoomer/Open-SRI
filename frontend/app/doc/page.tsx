@@ -5,12 +5,12 @@ import LangCodeBlock from "@/components/docs/LangCodeBlock";
 const mavenCode = `<dependency>
   <groupId>io.github.nulldoomer</groupId>
   <artifactId>opensri</artifactId>
-  <version>1.2.4</version>
+  <version>2.0.0</version>
 </dependency>`;
 
-const gradleCode = `implementation 'io.github.nulldoomer:opensri:1.2.4'`;
+const gradleCode = `implementation 'io.github.nulldoomer:opensri:2.0.0'`;
 
-const gradleKotlinCode = `implementation("io.github.nulldoomer:opensri:1.2.4")`;
+const gradleKotlinCode = `implementation("io.github.nulldoomer:opensri:2.0.0")`;
 
 const quickStartCode = `// Leer el certificado P12
 byte[] cert = Files.readAllBytes(Paths.get("certificado.p12"));

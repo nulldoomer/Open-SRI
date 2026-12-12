@@ -29,7 +29,7 @@ Es una alternativa abierta (Apache 2.0) a los servicios de terceros por suscripc
 
 ## Capabilities and Constraints
 
-- SDK Java estable (`io.github.nulldoomer:opensri` 1.2.4 en Maven Central). C# en desarrollo; Go y Python planificados (confirmado por el autor).
+- SDK Java estable (`io.github.nulldoomer:opensri` 2.0.0 en Maven Central). C# en desarrollo; Go y Python planificados (confirmado por el autor).
 - Stack del frontend: Next.js 16 (App Router), React 19, Tailwind v4, componentes shadcn y MDX para la documentación.
 - Idioma: **todo el sitio en español** (`lang="es"`). Los términos técnicos (SDK, XML, SOAP, XAdES-BES) se mantienen.
 - Pendiente de decidir: la versión mínima de Java que se comunica (Docs dice 17+, el README muestra 21).
